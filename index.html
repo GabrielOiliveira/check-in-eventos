@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#264D34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Check-in">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Check-in de Eventos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Belleza&amp;display=swap">
+<style>
+:root{
+  --ink:#14221A; --brand:#264D34; --brand-2:#2F6B45; --brand-dark:#1B3926;
+  --ok:#17703F; --bad:#B3261E; --amber:#F2B33D;
+  --bg:#F2F5F1; --surface:#FFFFFF; --muted:#E6ECE6; --line:#D3DDD4; --text-2:#52645A;
+  --display:'Belleza',Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh}
+body.noscroll{overflow:hidden;position:fixed;width:100%}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.12)}
+button:disabled{opacity:.6}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero button:focus-visible,.sheet button:focus-visible,.scan button:focus-visible{outline-color:#fff}
+input::placeholder{color:#5C6B62;opacity:1}
+input{font:inherit}
+h1,h2,p{margin:0}
+.logo{display:block;font-family:var(--display);letter-spacing:.28em;font-size:20px;line-height:1;color:#fff;white-space:nowrap}
+.logo::before{content:"CHECK-IN"}
+.wordmark{font-family:var(--display);letter-spacing:.32em;font-size:20px;line-height:1;color:#fff}
+
+/* ---------- Tela de senha / aviso sem JavaScript ---------- */
+.lock{min-height:100vh;color:#fff;display:flex;flex-direction:column;justify-content:center;
+  background:#264D34;background:radial-gradient(120% 80% at 15% 0%,#3A7B52 0%,#264D34 52%,#183423 100%);
+  padding:24px;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.lock > .in{width:100%;max-width:440px;margin:0 auto}
+.lock-brand{margin-bottom:28px}
+.lock-brand .logo{--lh:58px}
+.lock-brand .wordmark{font-size:26px}
+.lock h1{font-family:var(--display);font-weight:400;font-size:36px;line-height:1.12}
+.lock .sub{opacity:.88;margin-top:6px}
+.lock-card{background:#fff;color:var(--ink);border-radius:22px;padding:18px;margin-top:26px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.lock-card label.lbl{display:block;font-weight:700;margin-bottom:8px}
+.lock-card input[type=text]{font-size:20px;min-height:56px;border-radius:14px;border:2px solid var(--line);padding:0 16px;width:100%;
+  letter-spacing:.04em;-webkit-appearance:none;appearance:none;background:var(--bg);color:var(--ink)}
+.lock-card input[type=text]:focus{border-color:var(--brand);outline:0;background:#fff}
+.lock-card .remember{display:flex;align-items:center;font-size:15px;margin-top:12px;color:var(--text-2)}
+.lock-card .remember input{width:22px;height:22px;margin:0 10px 0 0}
+.lock-card .err{background:#FBEAE8;color:var(--bad);font-weight:700;border-radius:12px;padding:10px 12px;margin-top:12px}
+.lock-card .go{background:var(--brand);color:#fff;font-weight:800;font-size:19px;min-height:58px;width:100%;margin-top:16px}
+.lock p.aviso{margin-top:14px;opacity:.95}
+.lock .ver{margin-top:16px;font-size:12px;opacity:.7;text-align:center}
+
+/* ---------- App ---------- */
+.app{max-width:560px;margin:0 auto;padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+.hero{color:#fff;background:#264D34;background:linear-gradient(160deg,#35774F 0%,#264D34 55%,#183423 100%);
+  padding:14px 18px 26px;padding-top:calc(14px + env(safe-area-inset-top));border-radius:0 0 30px 30px}
+.hero-top{display:flex;justify-content:space-between;align-items:center}
+.hero .evt{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-top:7px}
+.hero .dev{display:inline-block;background:rgba(255,255,255,.16);color:#fff;height:36px;line-height:36px;font-size:14px;font-weight:700;padding:0 16px;border-radius:20px;margin-left:12px;flex:none;white-space:nowrap}
+.stat{margin-top:20px}
+.count{display:flex;align-items:baseline}
+.count .n{font-size:54px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.count .of{font-size:15px;opacity:.9;margin-left:10px}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:4px}
+.sync{display:inline-block;font-size:14px;margin-top:10px;font-weight:600;opacity:.95}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#86E3AB}
+.sync[data-state=off]::before{background:var(--amber)}
+.sync[data-state=token]::before{background:#FF8A80}
+.diag{display:inline-block;margin-left:6px;background:transparent;color:#fff;text-decoration:underline;font-size:14px;font-weight:700;min-height:44px;padding:0 10px}
+
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:26px 16px 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,#F2F5F1 58%,rgba(242,245,241,0))}
+body.typing .dock{display:none}
+.scan-btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:528px;margin:0 auto;min-height:76px;border-radius:22px;
+  background:var(--brand);color:#fff;font-weight:800;font-size:21px;box-shadow:0 12px 28px rgba(24,52,35,.38)}
+.scan-btn .ic{width:46px;height:46px;border-radius:14px;background:#fff;color:var(--brand);display:flex;align-items:center;justify-content:center;margin-right:14px;flex:none}
+.dock .scan-btn:focus-visible{outline-color:var(--ink);outline-offset:3px}
+
+.card{background:var(--surface);margin:14px 16px 0;border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(20,34,26,.06),0 8px 22px rgba(20,34,26,.05)}
+.card h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);margin-bottom:10px}
+.card label{display:block;font-weight:700;margin-bottom:8px}
+.card input[type=search]{width:100%;font-size:18px;min-height:54px;border:2px solid transparent;border-radius:14px;padding:0 16px;
+  -webkit-appearance:none;appearance:none;background:var(--bg);color:var(--ink)}
+.card input[type=search]:focus{border-color:var(--brand);outline:0;background:#fff}
+ul{list-style:none;margin:0;padding:0}
+#results{margin-top:10px;display:grid;grid-gap:8px;gap:8px}
+.row{width:100%;text-align:left;background:var(--bg);color:var(--ink);padding:12px 14px;border-radius:14px;display:block;min-height:62px}
+.row .nm{display:block;font-weight:700}
+.row .sub{display:block;font-size:14px;color:var(--text-2)}
+.row .in{display:block;font-size:14px;font-weight:700;color:var(--ok)}
+.empty{color:var(--text-2);font-size:15px;margin-top:8px}
+.recent li{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.recent li:first-child{border-top:0;padding-top:0}
+.recent .av{flex:none;width:40px;height:40px;border-radius:50%;background:#DCEBE0;color:var(--brand);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-right:12px}
+.recent .who{display:flex;flex-direction:column;min-width:0;flex:1}
+.recent .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent .who span{font-size:14px;color:var(--text-2)}
+.recent button{min-height:44px;min-width:64px;background:transparent;color:var(--bad);font-size:15px;font-weight:700;padding:0 10px;margin-left:6px}
+.conf{border:2px solid var(--amber)}
+.conf li{padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.conf li:first-child{border-top:0}
+.conf button{margin-top:10px;background:var(--muted);color:var(--ink);min-height:44px;font-weight:700}
+.more summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px;border-radius:12px}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";width:10px;height:10px;border-right:2.5px solid var(--text-2);border-bottom:2.5px solid var(--text-2);-webkit-transform:rotate(45deg);transform:rotate(45deg);margin:-4px 6px 0 0}
+.more[open] summary::after{-webkit-transform:rotate(-135deg);transform:rotate(-135deg);margin-top:4px}
+.more-body{display:grid;grid-gap:10px;gap:10px;margin-top:12px}
+.more-body button{background:#fff;color:var(--ink);border:2px solid var(--line);font-weight:700}
+.more-body .quiet{background:transparent;border-color:transparent;color:var(--text-2)}
+.more-body .danger{background:transparent;border-color:transparent;color:var(--bad)}
+.note{font-size:14px;color:var(--text-2)}
+.warnbar{background:var(--amber);color:var(--ink);font-weight:700;padding:10px 16px;font-size:14px}
+
+/* ---------- Tela da câmera (separada) ---------- */
+.scan{position:fixed;top:0;right:0;bottom:0;left:0;z-index:15;background:#0A120E;overflow:hidden;touch-action:none}
+.scan video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.scan .frame{position:absolute;left:50%;top:46%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);
+  width:260px;height:260px;border:3px solid #fff;border-radius:26px;pointer-events:none;box-shadow:0 0 0 100vmax rgba(8,16,12,.62)}
+.scan .frame .line{position:absolute;left:12px;right:12px;top:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:no-preference){
+  .scan .frame .line{animation:varre 2.2s ease-in-out infinite alternate}
+  @keyframes varre{from{-webkit-transform:translateY(0);transform:translateY(0)}to{-webkit-transform:translateY(232px);transform:translateY(232px)}}
+}
+.scan-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top))}
+.scan-top .back{background:rgba(10,18,14,.7);color:#fff;font-weight:700;font-size:17px;min-height:50px;padding:0 20px 0 14px;border-radius:26px;
+  display:flex;align-items:center;border:1px solid rgba(255,255,255,.25)}
+.scan-top .back svg{margin-right:6px}
+.scan-top .ttl{color:#fff;font-weight:700;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.scan-foot{position:absolute;left:16px;right:16px;bottom:22px;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center}
+.scan .back2{display:block;width:100%;max-width:380px;margin:18px auto 0;min-height:58px;background:rgba(10,18,14,.74);color:#fff;border:2px solid rgba(255,255,255,.55);font-weight:700;font-size:18px}
+.scan .msg{color:#fff;font-size:17px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.scan .retry{display:inline-block;margin-top:16px;background:#fff;color:var(--brand);font-weight:800;min-height:54px;padding:0 26px}
+
+/* ---------- Resultado ---------- */
+.sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;flex-direction:column}
+.sh-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;
+  padding:22px;padding-top:calc(44px + env(safe-area-inset-top))}
+.sh-body > *{width:100%;max-width:520px;margin-left:auto;margin-right:auto;flex:none}
+.sh-body > * + *{margin-top:16px}
+.sheet.ok{background:var(--ok);color:#fff}
+.sheet.dup{background:var(--amber);color:var(--ink)}
+.sheet.bad{background:var(--bad);color:#fff}
+.sh-head{display:flex;align-items:center}
+.sh-ico{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;margin-right:14px}
+.sheet.dup .sh-ico{background:rgba(20,34,26,.12)}
+.sheet .status{font-size:21px;font-weight:700}
+.sheet .name{font-size:34px;font-size:clamp(28px,8.4vw,42px);line-height:1.1;font-weight:800;overflow-wrap:anywhere;word-wrap:break-word}
+.sheet .meta{font-size:18px}
+.nome-box{width:100%;max-width:560px;margin:14px auto 0;text-align:left}
+.nome-box label{display:block;font-size:14px;font-weight:700;color:#fff;margin-bottom:6px}
+.nome-box input{width:100%;box-sizing:border-box;min-height:52px;font-size:20px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-transform:uppercase}
+.nome-box input:focus{outline:3px solid var(--amber);border-color:var(--brand)}
+.nome-box small{display:block;margin-top:6px;font-size:14px;color:#fff;opacity:.95}
+.sheet .meta > div + div{margin-top:6px}
+.chip{display:inline-block;font-size:14px;font-weight:800;letter-spacing:.06em;padding:4px 12px;border-radius:14px;background:rgba(0,0,0,.28);color:#fff;margin-right:8px}
+.sheet.dup .chip{background:rgba(20,34,26,.14);color:var(--ink)}
+.sheet .alert{display:flex;align-items:center;text-align:left;color:#fff;background:rgba(0,0,0,.26);
+  border-left:6px solid var(--amber);border-radius:10px;padding:12px 14px;pointer-events:none;-webkit-user-select:none;user-select:none}
+.sheet .alert .ico{flex:none;width:30px;height:30px;border-radius:50%;background:var(--amber);color:var(--ink);font-weight:800;
+  display:flex;align-items:center;justify-content:center;margin-right:12px}
+.sheet .alert small{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.92}
+.sheet .alert strong{display:block;font-size:19px;font-weight:700}
+.sheet .alert em{display:block;font-style:normal;font-size:15px;margin-top:2px}
+.sheet .famb{display:block;text-align:left;background:#fff;color:#14221A;border-radius:12px;padding:14px 16px;margin-top:14px;
+  font-size:22px;font-size:clamp(18px,5.8vw,24px);font-weight:800;letter-spacing:.02em;white-space:nowrap;pointer-events:none;-webkit-user-select:none;user-select:none}
+.sheet.menor{background:#C2410C;color:#fff}
+.sheet.menor .sh-ico{background:rgba(255,255,255,.26)}
+.sheet.menor .chip{background:rgba(0,0,0,.3);color:#fff}
+.sheet.menor .alert{background:#fff;color:#7C2D07;border-left:0;border:4px solid #FFD166;border-radius:14px;padding:16px 16px;margin-top:14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.sheet.menor .alert .ico{width:44px;height:44px;font-size:28px;background:#C2410C;color:#fff;margin-right:14px}
+.sheet.menor .alert small{font-size:14px;color:#9A3412;opacity:1}
+.sheet.menor .alert strong{font-size:28px;font-size:clamp(20px,5.8vw,28px);line-height:1.1;white-space:nowrap;font-weight:800;letter-spacing:.02em;color:#7C2D07}
+.sheet.menor .alert em{font-size:18px;font-weight:700;margin-top:6px;color:#7C2D07}
+.sheet .btns{flex:none;width:100%;max-width:560px;margin:0 auto;display:grid;grid-gap:10px;gap:10px;
+  padding:12px 22px 22px;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.sheet .main{background:#fff;color:var(--ink);font-weight:800;font-size:21px;min-height:70px;width:100%;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.sheet .sec{background:transparent;color:inherit;border:2px solid currentColor;min-height:54px;width:100%;font-weight:700}
+@media (max-height:640px){
+  .sh-ico{width:40px;height:40px}.sheet .name{font-size:28px;font-size:clamp(24px,7.4vw,30px)}.sheet .meta{font-size:16px}
+  .sheet .main{min-height:60px;font-size:20px}.sheet .sec{min-height:48px}.sh-body > * + *{margin-top:12px}
+}
+@media (max-width:340px){.hero .evt{letter-spacing:.05em}}
+
+.toast{position:fixed;left:12px;right:12px;bottom:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;
+  background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-weight:600;max-width:536px;margin:0 auto}
+.scan .frame.hit{border-color:#7CF0A8;box-shadow:0 0 0 100vmax rgba(8,16,12,.62),0 0 0 7px rgba(124,240,168,.45)}
+.scan .frame.hit .line{opacity:0}
+
+/* ---------- Animações (desligadas para quem pediu "reduzir movimento" no aparelho) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes sheetIn{from{transform:translateY(30px)}to{transform:none}}
+  @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+  @keyframes ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.9);opacity:0}}
+  @keyframes flashrow{from{background:#CFE8D6}to{background:rgba(207,232,214,0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes pulseBorder{0%,100%{box-shadow:0 0 0 0 rgba(242,179,61,.55)}50%{box-shadow:0 0 0 7px rgba(242,179,61,0)}}
+
+  .app.app-in .hero{animation:up .45s both}
+  .app.app-in .dock{animation:up .45s .08s both}
+  .app.app-in > .card{animation:up .45s .16s both}
+  .app .card:not([hidden]){animation:up .4s both}
+  .lock-card{animation:up .5s .05s both}
+  .bar i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .scan-btn .ic{position:relative}
+  .scan-btn .ic::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:14px;border:2px solid #fff;animation:ring 2.8s ease-out infinite;pointer-events:none}
+  .scan{animation:fadeIn .2s ease-out}
+  .scan .frame{transition:border-color .12s,box-shadow .12s}
+  .recent li.new{animation:flashrow 1.6s ease-out}
+  .conf{animation:pulseBorder 2s ease-in-out 3}
+  .toast{animation:up .22s both}
+
+  .sheet{animation:sheetIn .26s cubic-bezier(.2,.8,.2,1)}
+  .sh-body > *,.sheet > .btns{animation:up .34s both}
+  .sh-body > .sh-head{animation-delay:0s}
+  .sh-body > .name{animation-delay:.06s}
+  .sh-body > .meta{animation-delay:.1s}
+  .sh-body > .alert{animation-delay:.14s}
+  .sheet > .btns{animation-delay:.18s}
+  .sh-ico{animation:pop .5s .04s both}
+  .sheet.bad .sh-ico{animation:pop .45s .04s both,shake .5s .4s}
+  .sheet.dup .sh-ico{animation:pop .45s .04s both,wiggle .6s .4s}
+  .sh-ico svg path.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .42s .2s ease-out forwards}
+
+  .scan-btn,.row,.more-body button,.sheet .main,.sheet .sec,.lock-card .go,.recent button{transition:transform .09s ease-out}
+  .scan-btn:active,.row:active,.more-body button:active,.sheet .main:active,.sheet .sec:active,.lock-card .go:active{transform:scale(.97)}
+}
+</style>
+</head>
+<body>
+
+<!-- Aparece só se o JavaScript não rodar -->
+<section id="nojs" class="lock">
+  <div class="in">
+    <div class="lock-brand"><span class="logo" role="img" aria-label="Check-in"></span></div>
+    <h1>Check-in de Eventos</h1>
+    <p class="aviso">Esta página não conseguiu iniciar. Abra o endereço do evento direto no Safari ou no Chrome, com internet. Não abra o arquivo pelo app Arquivos nem pela visualização de anexos.</p>
+  </div>
+</section>
+
+<!-- ============ Evento encerrado (trava o app) ============ -->
+<section id="fim" class="lock" hidden style="display:none">
+  <div class="in">
+    <div class="lock-brand"><span class="logo" role="img" aria-label="Check-in"></span></div>
+    <h1>Evento encerrado</h1>
+    <p class="sub">O evento foi concluído e o check-in não está mais disponível.</p>
+  </div>
+</section>
+
+<!-- ============ Tela de senha ============ -->
+<section id="lock" class="lock" hidden>
+  <div class="in">
+    <div class="lock-brand"><span class="logo" role="img" aria-label="Check-in"></span></div>
+    <h1>Check-in de Eventos</h1>
+    <p class="sub">Digite a senha da sua portaria para abrir a lista de convidados.</p>
+    <div class="lock-card">
+      <label class="lbl" for="pass">Senha da portaria</label>
+      <input id="pass" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="demo-2026">
+      <label class="remember"><input id="remember" type="checkbox" checked> Lembrar neste aparelho</label>
+      <div id="lock-err" class="err" hidden></div>
+      <button id="btn-unlock" class="go" type="button">Abrir lista</button>
+    </div>
+    <p class="ver">Versão de demonstração · senha: demo-2026</p>
+  </div>
+</section>
+
+<!-- ============ App ============ -->
+<main id="app" class="app" hidden>
+  <div id="memwarn" class="warnbar" hidden>Este navegador não consegue guardar as entradas. Baixe o CSV com frequência.</div>
+  <header class="hero">
+    <div class="hero-top">
+      <div><div class="brand"><span class="logo" role="img" aria-label="Check-in"></span></div><span class="evt">Evento de demonstração</span></div>
+      <span id="btn-device" class="dev">Portaria</span>
+    </div>
+    <div class="stat">
+      <div class="count"><span class="n" id="n-in">0</span><span class="of">de <span id="n-total">0</span> convidados</span></div>
+      <div class="bar" aria-hidden="true"><i id="bar-fill"></i></div>
+      <span class="sync" id="sync" hidden></span><button id="btn-diag" class="diag" type="button" hidden>Ver detalhes</button>
+    </div>
+  </header>
+
+
+  <section class="card">
+    <label for="q">Sem o convite? Busque pelo nome</label>
+    <input id="q" type="search" placeholder="Nome do convidado ou do titular" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <ul id="results"></ul>
+  </section>
+
+  <section class="card conf" id="conf-box" hidden>
+    <h2>Atenção: convites usados em duas portarias</h2>
+    <ul id="conf-list"></ul>
+    <button id="btn-conf-ok" type="button">Entendi, dispensar</button>
+  </section>
+
+  <section class="card recent">
+    <h2>Últimas entradas</h2>
+    <ul id="recent"></ul>
+    <p class="empty" id="recent-empty">Nenhuma entrada registrada ainda.</p>
+  </section>
+
+  <details class="card more" id="more">
+    <summary>Mais opções</summary>
+    <div class="more-body">
+      <button id="btn-sync" type="button" hidden>Atualizar agora</button>
+      <button id="btn-csv" type="button">Baixar entradas (CSV)</button>
+      <button id="btn-copy" type="button">Copiar entradas</button>
+      <button id="btn-logout" class="quiet" type="button">Sair deste aparelho</button>
+      <button id="btn-clear" class="danger" type="button">Apagar entradas deste aparelho</button>
+      <p class="note" id="note"></p>
+      <p class="note">Versão demo</p>
+    </div>
+  </details>
+
+  <div class="dock">
+    <button id="btn-cam" class="scan-btn" type="button">
+      <span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h.01M17.5 21H21v-3.5"/></svg></span>
+      Ler QR do convite
+    </button>
+  </div>
+</main>
+
+<!-- ============ Tela da câmera (só a câmera) ============ -->
+<div id="scan" class="scan" hidden role="dialog" aria-modal="true" aria-label="Leitor de QR Code">
+  <video id="video" playsinline muted></video>
+  <div class="frame" id="frame" hidden><span class="line"></span></div>
+  <div class="scan-top">
+    <button id="btn-scan-back" class="back" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>
+    <span class="ttl">Leitor de QR</span>
+  </div>
+  <div class="scan-foot">
+    <div class="msg" id="cam-msg">Abrindo a câmera…</div>
+    <button id="btn-scan-retry" class="retry" type="button" hidden>Tentar de novo</button>
+    <button id="btn-scan-back2" class="back2" type="button">Voltar</button>
+  </div>
+</div>
+
+<!-- ============ Resultado da leitura ============ -->
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-status">
+  <div class="sh-body">
+    <div class="sh-head"><span class="sh-ico" id="sh-ico" aria-hidden="true"></span><div class="status" id="sh-status"></div></div>
+    <div class="name" id="sh-name"></div>
+    <div class="meta" id="sh-meta"></div>
+    <div class="famb" id="sh-fam" hidden>CONVIDADO ESPECIAL</div>
+    <div class="alert" id="sh-alert" role="note" hidden><span class="ico" aria-hidden="true">!</span><span><small id="sh-alert-small">Lembrete</small><strong id="sh-alert-title">Entregar pulseira</strong><em id="sh-alert-sub" hidden></em></span></div>
+  </div>
+  <div class="btns" id="sh-btns"></div>
+</div>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script>
+/* Dados criptografados (AES-GCM). Cada senha de portaria abre uma cópia da chave dos dados e identifica a portaria. */
+var ENC = {"v": 2, "s": "FvwZzz8b3iEgYrH8RcGdXg==", "w": ["K78KZdVEFbGyGIqnhdyYAfaYZz69hKOkvzxaY4FOL7BMNkTQt61ztYu4ucjq6cRi3W9iTIpbPAP7ibx0eCK2klJGNH18nbU1KrwxXbgROeBMnCLWYma5QU7riwZ5oGrIpdFnlk/hCkUM4fS5faUs8vYpUlIleNHu"], "p": "9wQf6HUUFpBTvvC1ZEylhJmOstpDA5w7nsRuy9PaT3jp9qZb9cpTiRh7NvjFtjhzTOWNbhuCIGpah8W8WiiRcX6AbnVwGbnPyUESwS6TcPHqGzs38dtaTID15tIINjKYgKYUfa94iCOQGZsPD1EbUCMGsd4wDydMrZDD5G1z0OYfakfph8taZV24kN6TfrftsO/mg8O1lDzde7gp/JlcDplXrDuem77hTWnGce6CJ1N3x1CZ8NBsbjd3FjuFQcnKiX+eLYBJpomzH6B57ETo5o8h7V+teI2YWWGcFL/7b90NmIxuU53Q7nxEDyETLAlku39UD+kpGkHk27eNcVdkfr92olSPP43pkVLA3McjVjmpS5mcCMvXTU7BpytwOUCHCOG+uvxBlWo/tmJfX+owz5zb7X+V6ALNkrSZ6539kKEqvi+QxnHby57JufVgY1aZdHn0aEKZ/0LD9H+AfNmEBC4K/Xkyiv+SB0k4M6Q36Gwhxmybc/GlSrfDXOphGv8b5r4NO4R95BVIpvZZyqJS95iQ1f17mxD4CbKenvz9dr8Lgq1Z2NffpR2PGYUjFVnBw5Oz5m3GuLSRUj3gbFnu/Efc51SWlgrBAUrtUsgYe/eTWnr0K5INA4QknEfaKqrQjyi8FiL4HL0Tez0DDe9GNesgCbm0Ena/Yl5xXCic3afJiEMGOVJwKyZxdDn5pgaDHf101M9PrDADBqA+fqPnd+Sl6u5WeC6pmOv/MkCNTe6sSiFjrphzcb4zlVLwUYIB1wYTt73f/Z4BbagRinFqzd5KR/CCdFq/2c7QytpWP0qII0BZcqBuSjzFd7vzzHLz+zTFCsFbiV/PfPZDcE76fE4gtjlJCqgUSUYDB1mSdmJ7vbtiaOfzJjSN8JIjO4nP56v30HNWOlz2aXcSyOX+6HRVm/HjnD09Xbdxakn7RRZw69rn3trNR4rAPQ3Px7PjsAzfe0/2KnUIfw=="};
+var ITER = 250000;
+</script>
+<script>
+(function () {
+'use strict';
+/* TRAVA DO EVENTO: true = app bloqueado na tela "Evento encerrado". Para reabrir, troque por false. */
+var ENCERRADO = false;
+if (ENCERRADO) {
+  var fim = document.getElementById('fim');
+  fim.hidden = false; fim.style.display = '';
+  document.getElementById('nojs').hidden = true;
+  var irm = document.body.children;
+  for (var i = 0; i < irm.length; i++) { if (irm[i] !== fim && irm[i].tagName !== 'SCRIPT') irm[i].style.display = 'none'; }
+  return;
+}
+/* Se chegou até aqui, o JavaScript está rodando: troca o aviso pela tela de senha. */
+document.getElementById('nojs').hidden = true;
+document.getElementById('lock').hidden = false;
+
+var $ = function (s) { return document.querySelector(s); };
+var KEY = 'checkin_demo';
+var JSQR_URLS = [
+  'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'
+];
+var ICONS = {
+  ok: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  dup: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  bad: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="1" d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+
+var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var DATA = [], BYCODE = new Map(), BASE = [], EXTRAS = [], CORR = {};
+var P = KEY;            // prefixo de armazenamento da portaria (cada portaria guarda os próprios dados)
+var shownN = 0, lastAdded = '';
+var checkins = {};      // codigo -> {t, d, s}   (s = confirmado na planilha)
+var pending = [];       // fila de envio: {op:'checkin'|'undo', code, payload}
+var conflicts = [];     // convites usados em duas portarias
+var device = 'Portaria 1';
+var memoryOnly = false;
+var API = null;         // {url, token} ou null (modo só neste aparelho)
+var syncState = 'idle'; // idle | ok | off | token
+var lastSync = '';
+var syncing = false;
+var current = null;
+
+/* ---------- armazenamento ---------- */
+function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { memoryOnly = true; return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) { memoryOnly = true; $('#memwarn').hidden = false; } }
+var NOMES = {};
+/* Junta a lista impressa + pessoas sem convite + correções da planilha (nome/tipo corrigido, bloqueio). */
+function rebuildData(){
+  var out = BASE.map(function (x) {
+    var cr = CORR[x.c];
+    if (!cr) return x;
+    var o = {c: x.c, n: x.n, t: x.t, f: x.f, fi: x.fi, g: x.g, k: x.k};
+    if (cr.n) { o.n = cr.n; o.k = norm(cr.n + ' ' + x.f); }
+    if (cr.t) o.t = cr.t;
+    if (cr.b) { o.b = 1; o.bm = cr.m || 'Bloqueado'; }
+    return o;
+  });
+  EXTRAS.forEach(function (e) {
+    out.push({c: e.c, n: e.n, t: e.t, f: '', fi: e.g + (e.d ? ' · ' + e.d : ''), x: 1, gr: e.g, dt: e.d, k: norm(e.n + ' ' + e.g + ' ' + e.d)});
+  });
+  DATA = out; BYCODE = new Map(DATA.map(function (x) { return [x.c, x]; }));
+  var nt = $('#n-total'); if (nt) nt.textContent = DATA.length.toLocaleString('pt-BR');
+}
+function saveAll(){
+  lsSet(P + '.extras', JSON.stringify(EXTRAS));
+  lsSet(P + '.corr', JSON.stringify(CORR));
+  lsSet(P + '.nomes', JSON.stringify(NOMES));
+  lsSet(P + '.checkins', JSON.stringify(checkins));
+  lsSet(P + '.pending', JSON.stringify(pending));
+  lsSet(P + '.conflicts', JSON.stringify(conflicts));
+}
+function loadJson(k, fallback){ try { var v = JSON.parse(lsGet(k) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; } }
+
+/* ---------- utilidades ---------- */
+function norm(s){ return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function normPass(s){ return (s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function pad(n){ return String(n).padStart(2, '0'); }
+function fmtFull(iso){ var d = new Date(iso); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+function fmtTime(iso){ var d = new Date(iso); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+function initials(n){ var p = (n || '').trim().split(/\s+/); return ((p[0] || '').charAt(0) + (p.length > 1 ? p[1].charAt(0) : '')).toUpperCase(); }
+function toast(msg, ms){ var t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, ms || 2600); }
+function vibrate(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+var ac;
+function beep(kind){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.frequency.value = kind === 'ok' ? 880 : kind === 'warn' ? 520 : 220;
+    g.gain.value = 0.14; o.start(); o.stop(ac.currentTime + (kind === 'bad' ? 0.35 : 0.14));
+  } catch (e) {}
+}
+var wake = null;
+function requestWake(){ try { if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () {}); } catch (e) {} }
+
+/* ---------- senha e dados ---------- */
+function u8(b64){ return Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); }); }
+
+/* Abre com a senha da portaria: deriva a chave uma vez e tenta abrir cada cópia. Só a da portaria certa abre. */
+function decrypt(enc, pass){
+  if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('nocrypto'));
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey'])
+    .then(function (km) { return crypto.subtle.deriveKey({name: 'PBKDF2', salt: u8(enc.s), iterations: ITER, hash: 'SHA-256'}, km, {name: 'AES-GCM', length: 256}, false, ['decrypt']); })
+    .then(function (dk) {
+      return Promise.all(enc.w.map(function (w) {
+        var raw = u8(w);
+        return crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0, 12)}, dk, raw.slice(12))
+          .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); }, function () { return null; });
+      }));
+    })
+    .then(function (res) {
+      var me = res.filter(Boolean)[0];
+      if (!me) throw new Error('senha');
+      return crypto.subtle.importKey('raw', u8(me.k), 'AES-GCM', false, ['decrypt']).then(function (key) {
+        var raw = u8(enc.p);
+        return crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0, 12)}, key, raw.slice(12));
+      }).then(function (pt) { return {me: me, payload: JSON.parse(new TextDecoder().decode(pt))}; });
+    });
+}
+
+function unlock(passRaw, remember, silent){
+  var err = $('#lock-err'); err.hidden = true;
+  var btn = $('#btn-unlock'); btn.disabled = true; btn.textContent = 'Abrindo…';
+  return decrypt(ENC, normPass(passRaw)).then(function (r) {
+    var pl = r.payload;
+    BASE = pl.rows.map(function (x) { return {c: x[0], n: x[1], t: x[2], f: x[3], fi: x[4], g: /^convidado \d+$/.test(norm(x[1])), k: norm(x[1] + ' ' + x[3])}; });
+    DATA = BASE; BYCODE = new Map(DATA.map(function (x) { return [x.c, x]; }));
+    device = r.me.n;                                                    // a portaria vem da senha, não é digitada
+    P = KEY + '.' + (r.me.i || device.toLowerCase().replace(/[^a-z0-9]+/g, ''));   // a chave local é o perfil, não o nome: renomear na planilha não perde dados
+    API = (pl.api && pl.api.url) ? {url: pl.api.url, token: r.me.t} : null;   // cada portaria tem o próprio código de acesso
+    if (remember) lsSet(KEY + '.pass', normPass(passRaw)); else { try { localStorage.removeItem(KEY + '.pass'); } catch (e) {} }
+    startApp();
+  }).catch(function (e) {
+    btn.disabled = false; btn.textContent = 'Abrir lista';
+    try { localStorage.removeItem(KEY + '.pass'); } catch (e2) {}
+    if (silent) return;
+    var m = (e && e.message) || '';
+    err.textContent = m === 'nocrypto'
+      ? 'Este navegador não abriu a lista. Acesse a página pelo endereço https do evento, direto no Safari ou no Chrome.'
+      : m === 'senha'
+        ? 'Senha incorreta. Use a senha do seu perfil (cada perfil tem uma senha diferente) .'
+        : 'Não consegui abrir a lista (' + (e && (e.name || e.message) || 'erro') + '). Tire um print desta tela e envie ao responsável.';
+    err.hidden = false;
+  });
+}
+
+function startApp(){
+  checkins = loadJson(P + '.checkins', {});
+  pending = loadJson(P + '.pending', []);
+  NOMES = loadJson(P + '.nomes', {});
+  EXTRAS = loadJson(P + '.extras', []);
+  CORR = loadJson(P + '.corr', {});
+  rebuildData();
+  conflicts = loadJson(P + '.conflicts', []);
+  $('#lock').hidden = true; $('#app').hidden = false; $('#app').classList.add('app-in');
+  $('#n-total').textContent = DATA.length.toLocaleString('pt-BR');
+  $('#btn-device').textContent = device;
+  $('#btn-sync').hidden = !API;
+  $('#btn-clear').hidden = !!API;
+  $('#note').textContent = API
+    ? 'Todas as portarias gravam na mesma planilha. Sem sinal, a entrada fica guardada neste aparelho e é enviada depois.'
+    : 'As entradas ficam salvas só neste aparelho. Ao final, baixe o CSV de cada portaria.';
+  if (memoryOnly) $('#memwarn').hidden = false;
+  renderAll();
+  requestWake();                                           // mantém a tela acesa com o app aberto
+  if (API) { syncNow(); setInterval(syncNow, 20000); }
+}
+
+/* ---------- rede (planilha Google) ---------- */
+function api(method, params, body, ms){
+  var ctl = ('AbortController' in window) ? new AbortController() : null;
+  var to = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 8000);
+  var url = API.url, opt = {};
+  if (ctl) opt.signal = ctl.signal;
+  if (method === 'GET') {
+    url += (url.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(API.token) + '&_=' + Date.now();
+  } else {
+    opt.method = 'POST';
+    var b = {}; for (var k in body) b[k] = body[k]; b.token = API.token;
+    opt.body = JSON.stringify(b);     // sem cabeçalhos: evita o pré-voo do CORS
+  }
+  return fetch(url, opt).then(function (r) {
+    return r.text().then(function (txt) {
+      try { return JSON.parse(txt); }
+      catch (x) {
+        var er = new Error(txt.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180) || ('HTTP ' + r.status));
+        er.tipo = 'resposta'; er.http = r.status; throw er;
+      }
+    });
+  }).then(
+    function (j) { clearTimeout(to); return j; },
+    function (e) { clearTimeout(to); if (!e.tipo) e.tipo = (e && e.name === 'AbortError') ? 'tempo' : 'rede'; throw e; });
+}
+
+var lastErr = null;
+function errInfo(e){ return {tipo: (e && e.tipo) || 'rede', detalhe: (e && e.message) || String(e), http: e && e.http, quando: new Date().toISOString()}; }
+function diagText(){
+  var host = ''; try { host = new URL(API.url).host; } catch (e) {}
+  if (!lastErr) return 'Sem erro registrado ainda. Aguarde alguns segundos e toque em "Atualizar agora".';
+  var causa = {
+    rede: 'O celular não conseguiu falar com o Google (sem internet ou rede bloqueando o endereço).',
+    tempo: 'O Google demorou mais de 10 segundos para responder.',
+    resposta: 'O endereço respondeu algo que não é a planilha (erro do script, pedido de login ou endereço errado).',
+    servidor: 'A planilha respondeu, mas recusou o pedido.'
+  }[lastErr.tipo] || 'Erro desconhecido.';
+  return 'Portaria: ' + device + '\nHora: ' + fmtTime(lastErr.quando) + '\nTipo: ' + lastErr.tipo + (lastErr.http ? ' (HTTP ' + lastErr.http + ')' : '') +
+    '\n\n' + causa + '\n\nDetalhe: ' + lastErr.detalhe + '\n\nEndereço: ' + host + '\nVersão demo';
+}
+
+function addConflict(code, srv, payload){
+  conflicts.push({code: code, nome: payload.nome, st: srv.t, sd: srv.d, mt: payload.t, md: payload.d});
+  toast('Atenção: ' + payload.nome + ' já tinha entrado em outra portaria.', 5000); beep('warn'); vibrate([120, 60, 120]);
+}
+
+function flush(){
+  if (!pending.length) return Promise.resolve(true);
+  var op = pending[0];
+  return api('POST', null, op.payload, 12000).then(function (r) {
+    if (!r || r.ok !== true) { if (r && r.error === 'token') syncState = 'token'; else if (r && r.error === 'inativo') syncState = 'inativo'; else lastErr = {tipo: 'servidor', detalhe: JSON.stringify(r).slice(0, 180), quando: new Date().toISOString()}; return false; }
+    if (op.op === 'checkin') {
+      if (r.status === 'dup') {
+        var e = r.entrada;
+        if (e.t !== op.payload.t) addConflict(op.code, e, op.payload);
+        checkins[op.code] = {t: e.t, d: e.d, s: true, nm: e.n || ''};
+      } else {
+        var c = checkins[op.code] || {t: op.payload.t, d: op.payload.d};
+        checkins[op.code] = {t: c.t, d: c.d, s: true, nm: c.nm || op.payload.nome_real || ''};
+      }
+    }
+    pending.shift(); saveAll();
+    return flush();
+  }, function (e) { lastErr = errInfo(e); return false; });
+}
+
+function mergeServer(list){
+  var srv = {}; list.forEach(function (x) { srv[x.c] = x; });
+  var pend = {}; pending.forEach(function (p) { pend[p.code] = true; });
+  Object.keys(checkins).forEach(function (c) {
+    if (checkins[c].s && !srv[c] && !pend[c]) delete checkins[c];    // desfeita em outra portaria
+  });
+  list.forEach(function (x) { if (!pend[x.c]) checkins[x.c] = {t: x.t, d: x.d, s: true, nm: x.n || ''}; });
+}
+
+function syncNow(){
+  if (!API || syncing) return Promise.resolve();
+  syncing = true;
+  return flush().then(function () {
+    return api('GET', {}, null, 10000);
+  }).then(function (r) {
+    if (r && r.ok) { if (r.nomes) NOMES = r.nomes; if (r.extras) EXTRAS = r.extras; if (r.correcoes) CORR = r.correcoes; rebuildData(); if (r.perfil) { device = r.perfil; $('#btn-device').textContent = device; } mergeServer(r.entradas || []); syncState = pending.length ? 'off' : 'ok'; lastSync = new Date().toISOString(); }
+    else if (r && r.error === 'inativo') { syncState = 'inativo'; lastErr = {tipo: 'servidor', detalhe: 'este perfil está sem nome na aba Perfis da planilha', quando: new Date().toISOString()}; }
+    else if (r && r.error === 'token') { syncState = 'token'; lastErr = {tipo: 'servidor', detalhe: 'código de acesso desta portaria não foi aceito pela planilha (' + r.error + ')', quando: new Date().toISOString()}; }
+    else { syncState = 'off'; lastErr = {tipo: 'servidor', detalhe: JSON.stringify(r).slice(0, 180), quando: new Date().toISOString()}; }
+  }).catch(function (e) { syncState = 'off'; lastErr = errInfo(e); }).then(function () {
+    syncing = false; saveAll(); renderAll();
+  });
+}
+
+/* ---------- telas ---------- */
+function renderSync(){
+  var el = $('#sync');
+  if (!API) { el.hidden = true; $('#btn-diag').hidden = true; return; }
+  el.hidden = false;
+  $('#btn-diag').hidden = !(syncState === 'off' || syncState === 'token' || syncState === 'inativo');
+  if (syncState === 'inativo') { el.setAttribute('data-state', 'token'); el.textContent = 'Perfil desativado. Avise o responsável.'; return; }
+  if (syncState === 'token') { el.setAttribute('data-state', 'token'); el.textContent = 'Sem acesso à planilha. Avise o responsável.'; return; }
+  if (syncState === 'off' || pending.length) {
+    el.setAttribute('data-state', 'off');
+    el.textContent = 'Sem conexão' + (pending.length ? '. ' + pending.length + ' para enviar.' : '.'); return;
+  }
+  el.setAttribute('data-state', 'ok');
+  el.textContent = syncState === 'ok' ? 'Sincronizado às ' + fmtTime(lastSync) : 'Conectando…';
+}
+
+function setCount(n){
+  var el = $('#n-in'), from = shownN; shownN = n;
+  if (reduce || from === n || !window.requestAnimationFrame) { el.textContent = n.toLocaleString('pt-BR'); return; }
+  var t0 = null;
+  function step(ts){
+    if (t0 === null) t0 = ts;
+    var k = Math.min(1, (ts - t0) / 450), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (n - from) * e).toLocaleString('pt-BR');
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function renderCounter(){
+  var n = Object.keys(checkins).length;
+  setCount(n);
+  $('#bar-fill').style.width = (DATA.length ? Math.min(100, n / DATA.length * 100) : 0) + '%';
+}
+
+function renderConflicts(){
+  var box = $('#conf-box'), ul = $('#conf-list'); ul.textContent = '';
+  box.hidden = !conflicts.length;
+  conflicts.forEach(function (c) {
+    var li = document.createElement('li');
+    li.textContent = c.nome + ': entrou às ' + fmtTime(c.st) + ' na ' + c.sd + ' e às ' + fmtTime(c.mt) + ' na ' + c.md + '.';
+    ul.append(li);
+  });
+}
+
+function undoEntry(code, rec){
+  var had = checkins[code];
+  delete checkins[code];
+  if (API) {
+    var before = pending.length;
+    pending = pending.filter(function (p) { return !(p.code === code && p.op === 'checkin'); });
+    if (pending.length === before || (had && had.s)) pending.push({op: 'undo', code: code, payload: {action: 'undo', code: code}});
+  }
+  saveAll(); renderAll(); toast('Entrada desfeita.');
+  if (API) syncNow();
+}
+
+function linked(code){ return (NOMES && NOMES[code]) ? String(NOMES[code]) : ''; }
+function shown(rec, code){
+  if (!rec) return code;
+  var c = checkins[code], v = rec.g ? (linked(code) || (c && c.nm) || '') : '';
+  return v ? v + ' (' + rec.n + ')' : rec.n;
+}
+
+function renderRecent(){
+  var ul = $('#recent'); ul.textContent = '';
+  var items = Object.keys(checkins).map(function (c) { return [c, checkins[c]]; })
+    .sort(function (a, b) { return b[1].t.localeCompare(a[1].t); }).slice(0, 6);
+  $('#recent-empty').hidden = items.length > 0;
+  items.forEach(function (it) {
+    var code = it[0], v = it[1], rec = BYCODE.get(code);
+    var li = document.createElement('li');
+    if (code === lastAdded) li.className = 'new';
+    var av = document.createElement('span'); av.className = 'av'; av.textContent = initials(shown(rec, code));
+    var who = document.createElement('div'); who.className = 'who';
+    var b = document.createElement('b'); b.textContent = shown(rec, code);
+    var s = document.createElement('span'); s.textContent = fmtTime(v.t) + ' na ' + v.d + (API && !v.s ? ' (não enviada)' : '');
+    who.append(b, s);
+    var u = document.createElement('button'); u.type = 'button'; u.textContent = 'Desfazer';
+    u.addEventListener('click', function () { if (confirm('Desfazer a entrada de ' + shown(rec, code) + '?')) undoEntry(code, rec); });
+    li.append(av, who, u); ul.append(li);
+  });
+  lastAdded = '';
+}
+
+function search(q){
+  var nq = norm(q);
+  if (!nq) return [];
+  if (/^\d{8}$/.test(nq)) { var r = BYCODE.get(nq); return r ? [r] : []; }
+  var toks = nq.split(' ');
+  var named = [], rest = [];
+  DATA.forEach(function (r) {
+    var nm = r.g ? norm(linked(r.c) || (checkins[r.c] && checkins[r.c].nm) || '') : '';
+    var k = r.k + (nm ? ' ' + nm : '');
+    if (toks.every(function (t) { return k.indexOf(t) >= 0; })) (nm ? named : rest).push(r);
+  });
+  return named.concat(rest).slice(0, 30);
+}
+
+function renderResults(){
+  var q = $('#q').value, ul = $('#results'); ul.textContent = '';
+  if (!q.trim()) return;
+  var list = search(q);
+  if (!list.length) {
+    var p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'Nenhum convidado com esse nome. Confira a grafia ou busque só pelo sobrenome.'; ul.append(p); return;
+  }
+  list.forEach(function (r) {
+    var li = document.createElement('li');
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'row';
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = shown(r, r.c);
+    var sub = document.createElement('span'); sub.className = 'sub';
+    sub.textContent = r.x ? r.fi + (r.t !== 'CONVIDADO' ? ', ' + r.t : '') : (r.f && norm(r.f) !== norm(r.n)) ? r.t + ', ' + r.fi + '. Titular: ' + r.f : r.t + ', ' + r.fi;
+    b.append(nm, sub);
+    var ci = checkins[r.c];
+    if (ci) { var i = document.createElement('span'); i.className = 'in'; i.textContent = 'Já entrou às ' + fmtTime(ci.t) + ' na ' + ci.d; b.append(i); }
+    b.addEventListener('click', function () { handleCode(r.c); });
+    li.append(b); ul.append(li);
+  });
+}
+
+function renderAll(){ renderCounter(); renderRecent(); renderResults(); renderConflicts(); renderSync(); }
+
+/* ---------- resultado da leitura ---------- */
+function openSheet(kind, rec, code, extra){
+  current = {code: code, rec: rec};
+  $('#toast').hidden = true;
+  var sh = $('#sheet'); sh.className = 'sheet ' + kind;
+  var status = $('#sh-status'), name = $('#sh-name'), meta = $('#sh-meta'), al = $('#sh-alert'), btns = $('#sh-btns');
+  meta.textContent = ''; btns.textContent = ''; al.hidden = true; $('#sh-fam').hidden = true;
+  $('#sh-ico').innerHTML = ICONS[kind];
+  function addMeta(txt){ var d = document.createElement('div'); d.textContent = txt; meta.append(d); }
+  function addTipo(rec){
+    var d = document.createElement('div');
+    var c = document.createElement('span'); c.className = 'chip'; c.textContent = rec.x ? rec.gr : rec.t;
+    var f = document.createElement('span'); f.textContent = rec.x ? (rec.dt || '') : rec.fi;
+    d.append(c, f); meta.append(d);
+  }
+  function addBtn(txt, cls, fn){ var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.addEventListener('click', fn); btns.append(b); return b; }
+
+  var blocked = !!(rec && rec.b && kind !== 'bad');
+  if (blocked) { kind = 'bad'; sh.className = 'sheet bad'; $('#sh-ico').innerHTML = ICONS.bad; }
+  if (kind === 'bad') {
+    if (blocked) {
+      status.textContent = 'Convite bloqueado';
+      name.textContent = rec.n;
+      addMeta(rec.bm || 'Bloqueado');
+      addMeta('Não libere a entrada. Chame o responsável.');
+    } else {
+      status.textContent = 'Convite não encontrado';
+      name.textContent = 'Não libere a entrada';
+      addMeta('Código lido: ' + code);
+      addMeta('Confira o nome na busca ou chame o responsável.');
+    }
+    addBtn('Fechar', 'main', closeSheet);
+    beep('bad'); vibrate([220, 80, 220]);
+  } else {
+    var vn = rec.g ? (linked(code) || (checkins[code] && checkins[code].nm) || '') : '';
+    name.textContent = vn || rec.n;
+    addTipo(rec);
+    if (vn) addMeta('Convite: ' + rec.n);
+    if (rec.f && norm(rec.f) !== norm(rec.n)) addMeta('Titular: ' + rec.f);
+    if (rec.x) addMeta('Sem convite impresso: confira o nome na lista.');
+    if (kind === 'ok') {
+      status.textContent = 'Convite válido';
+      var isFam = !!(rec.x && false);
+      if (isFam) $('#sh-fam').hidden = false;
+      if (rec.g && !vn) addMeta('Nome ainda não vinculado a este convite. Avise o responsável.');
+      if (rec.t === 'CRIANÇA' || rec.t === 'MENOR DE IDADE') {
+        al.hidden = false; sh.classList.add('menor');
+        $('#sh-alert-small').textContent = 'Atenção';
+        $('#sh-alert-title').textContent = rec.t === 'MENOR DE IDADE' ? 'MENOR DE IDADE' : 'CRIANÇA';
+        var sub = $('#sh-alert-sub'); sub.hidden = false;
+        sub.textContent = rec.t === 'MENOR DE IDADE' ? 'Entregar pulseira. NÃO servir bebida alcoólica.' : 'Entregar pulseira.';
+      }
+      var reg = addBtn('Registrar entrada', 'main', function () { register(code, rec, reg); });
+      addBtn('Cancelar', 'sec', closeSheet);
+      beep('ok'); vibrate(sh.classList.contains('menor') ? [120, 70, 120, 70, 120] : 90);
+    } else {
+      var ci = checkins[code];
+      status.textContent = extra || 'Entrada já registrada';
+      addMeta('Entrou às ' + fmtTime(ci.t) + ' de ' + fmtFull(ci.t).slice(0, 10) + ' na ' + ci.d);
+      addBtn('Fechar', 'main', closeSheet);
+      addBtn('Desfazer entrada', 'sec', function () { closeSheet(); undoEntry(code, rec); });
+      beep('warn'); vibrate([120, 60, 120]);
+    }
+  }
+  sh.hidden = false;
+}
+
+/* Fechar o resultado volta para a tela inicial. Para ler outro convite, toque em "Ler QR do convite". */
+function closeSheet(){ $('#sheet').hidden = true; current = null; }
+
+function register(code, rec, btn){
+  var nm = rec.g ? linked(code) : '';
+  var t = new Date().toISOString();
+  var payload = {action: 'checkin', code: code, nome: rec.n, tipo: rec.t, func: rec.f, filial: rec.fi, d: device, t: t, tlocal: fmtFull(t), nome_real: nm};
+  var lab = nm ? nm : rec.n;
+  if (!API) {
+    checkins[code] = {t: t, d: device, nm: nm}; lastAdded = code; saveAll(); renderAll();
+    closeSheet(); toast('Entrada registrada: ' + lab); return;
+  }
+  btn.disabled = true; btn.textContent = 'Registrando…';
+  api('POST', null, payload, 10000).then(function (r) { return r; }, function (e) { lastErr = errInfo(e); return null; }).then(function (r) {
+    if (r && r.ok && r.status === 'ok') {
+      checkins[code] = {t: t, d: device, s: true, nm: nm}; lastAdded = code; saveAll(); renderAll();
+      closeSheet(); toast('Entrada registrada: ' + lab);
+    } else if (r && r.ok && r.status === 'dup') {
+      checkins[code] = {t: r.entrada.t, d: r.entrada.d, s: true, nm: r.entrada.n || ''}; saveAll(); renderAll();
+      openSheet('dup', rec, code, 'Já entrou em outra portaria. Não libere.');
+    } else {
+      checkins[code] = {t: t, d: device, s: false, nm: nm}; lastAdded = code;
+      pending.push({op: 'checkin', code: code, payload: payload});
+      syncState = (r && r.error === 'token') ? 'token' : 'off';
+      if (r && r.ok === false && r.error !== 'token') lastErr = {tipo: 'servidor', detalhe: JSON.stringify(r).slice(0, 180), quando: new Date().toISOString()};
+      saveAll(); renderAll();
+      closeSheet(); toast('Sem conexão: entrada guardada, será enviada quando houver sinal.', 4000);
+    }
+  });
+}
+
+function handleCode(raw){
+  var code = String(raw).trim();
+  var rec = BYCODE.get(code);
+  if (!rec) return openSheet('bad', null, code);
+  if (checkins[code]) return openSheet('dup', rec, code);
+  openSheet('ok', rec, code);
+}
+
+/* ---------- câmera: só liga na tela do leitor e desliga ao ler ou voltar ---------- */
+var stream = null, detector = null, jsqrReady = false, scanning = false, camToken = 0;
+var video = $('#video');
+var cv = document.createElement('canvas');
+var cx = cv.getContext('2d');
+
+function camMsg(t){ $('#cam-msg').textContent = t; }
+
+function sizeFrame(){
+  var s = Math.min(340, Math.round(Math.min(window.innerWidth, window.innerHeight) * 0.7));
+  var f = $('#frame'); f.style.width = s + 'px'; f.style.height = s + 'px';
+}
+
+function loadScript(urls){
+  return new Promise(function (resolve, reject) {
+    var next = function (i) {
+      if (i >= urls.length) return reject(new Error('jsqr'));
+      var s = document.createElement('script'); s.src = urls[i];
+      s.onload = function () { resolve(); }; s.onerror = function () { next(i + 1); };
+      document.head.append(s);
+    };
+    next(0);
+  });
+}
+
+function initDecoder(){
+  if ('BarcodeDetector' in window) {
+    try { detector = new BarcodeDetector({formats: ['qr_code']}); return Promise.resolve(true); } catch (e) { detector = null; }
+  }
+  if (window.jsQR) { jsqrReady = true; return Promise.resolve(true); }
+  return loadScript(JSQR_URLS).then(function () { jsqrReady = !!window.jsQR; return jsqrReady; }, function () { return false; });
+}
+
+function decodeFrame(){
+  if (detector) return detector.detect(video).then(function (r) { return r.length ? r[0].rawValue : null; });
+  if (!jsqrReady) return Promise.resolve(null);
+  var vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !vh) return Promise.resolve(null);
+  var sc = Math.min(1, 640 / vw);
+  cv.width = Math.round(vw * sc); cv.height = Math.round(vh * sc);
+  cx.drawImage(video, 0, 0, cv.width, cv.height);
+  var img = cx.getImageData(0, 0, cv.width, cv.height);
+  var r = window.jsQR(img.data, cv.width, cv.height, {inversionAttempts: 'dontInvert'});
+  return Promise.resolve(r ? r.data : null);
+}
+
+function tick(){
+  if (!scanning) return;
+  var next = function () { if (scanning) setTimeout(tick, 120); };
+  if (video.readyState < 2) return next();
+  decodeFrame().then(function (code) { if (code && scanning) onCode(code); }).catch(function () {}).then(next);
+}
+
+/* Leu um QR: desliga a câmera, fecha a tela do leitor e mostra o resultado. */
+function onCode(raw){
+  scanning = false;
+  stopCamera();                                    // câmera desliga imediatamente
+  $('#frame').hidden = false; $('#frame').classList.add('hit');
+  setTimeout(function () { closeScan(); handleCode(raw); }, reduce ? 0 : 230);
+}
+
+function stopCamera(){
+  camToken++; scanning = false;
+  if (stream) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+  stream = null;
+  try { video.pause(); video.srcObject = null; } catch (e) {}
+}
+
+function closeScan(){
+  stopCamera();
+  $('#scan').hidden = true;
+  document.body.classList.remove('noscroll');
+  $('#frame').hidden = true; $('#frame').classList.remove('hit');
+}
+
+function startCamera(){
+  var my = ++camToken;
+  $('#btn-scan-retry').hidden = true; $('#frame').hidden = true; camMsg('Abrindo a câmera…');
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+    camMsg('Este navegador não liberou a câmera. Abra pelo endereço https do evento, no Safari ou no Chrome, ou volte e use a busca por nome.');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false}).then(function (s) {
+    if (my !== camToken || $('#scan').hidden) { s.getTracks().forEach(function (t) { t.stop(); }); return null; }   // voltou antes de abrir
+    stream = s; video.srcObject = s;
+    var p = video.play(); if (p && p.catch) p.catch(function () {});
+    $('#frame').hidden = false;
+    return initDecoder();
+  }).then(function (ok) {
+    if (ok === null || my !== camToken) return;
+    camMsg(ok ? 'Aponte a câmera para o QR do convite.' : 'Leitor de QR indisponível agora (sem internet?). Volte e use a busca por nome ou tente de novo.');
+    if (!ok) { $('#btn-scan-retry').hidden = false; return; }
+    scanning = true; tick();
+  }, function () {
+    if (my !== camToken) return;
+    $('#btn-scan-retry').hidden = false;
+    camMsg('Não consegui abrir a câmera. Permita o acesso à câmera no navegador ou volte e use a busca por nome.');
+  });
+}
+
+function openScan(){
+  $('#scan').hidden = false;
+  document.body.classList.add('noscroll');
+  sizeFrame();
+  startCamera();
+}
+
+/* ---------- exportação ---------- */
+function csvText(){
+  function esc(v){ v = (v == null ? '' : String(v)); return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  var rows = [['Codigo_Convite', 'Nome', 'TIPO', 'Funcionario', 'Filial', 'Entrada_DataHora', 'Portaria', 'Nome_Vinculado']];
+  Object.keys(checkins).map(function (c) { return [c, checkins[c]]; })
+    .sort(function (a, b) { return a[1].t.localeCompare(b[1].t); })
+    .forEach(function (it) {
+      var r = BYCODE.get(it[0]) || {n: '', t: '', f: '', fi: ''};
+      rows.push([it[0], r.n, r.t, r.f, r.fi, fmtFull(it[1].t), it[1].d, (r.g ? (linked(it[0]) || it[1].nm || '') : '')]);
+    });
+  return rows.map(function (r) { return r.map(esc).join(';'); }).join('\r\n');
+}
+
+function downloadCsv(){
+  if (!Object.keys(checkins).length) return toast('Ainda não há entradas para baixar.');
+  var d = new Date();
+  var name = 'entradas_' + device.replace(/[^A-Za-z0-9]+/g, '_') + '_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.csv';
+  var blob = new Blob(['\ufeff' + csvText()], {type: 'text/csv;charset=utf-8'});
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (standalone && window.File && navigator.canShare && navigator.share) {
+    try {
+      var f = new File([blob], name, {type: 'text/csv'});
+      if (navigator.canShare({files: [f]})) { navigator.share({files: [f], title: name}).catch(function () {}); return; }
+    } catch (e) {}
+  }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  toast('CSV baixado.');
+}
+
+function copyCsv(){
+  if (!Object.keys(checkins).length) return toast('Ainda não há entradas para copiar.');
+  var text = csvText();
+  var fallback = function () {
+    var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); toast(ok ? 'Entradas copiadas.' : 'Não consegui copiar. Use o botão de baixar o CSV.');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Entradas copiadas.'); }, fallback);
+  else fallback();
+}
+
+/* ---------- eventos ---------- */
+$('#btn-unlock').addEventListener('click', function () { unlock($('#pass').value, $('#remember').checked); });
+$('#pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#btn-unlock').click(); });
+$('#btn-cam').addEventListener('click', openScan);
+$('#btn-scan-back').addEventListener('click', closeScan);
+$('#btn-scan-back2').addEventListener('click', closeScan);
+$('#q').addEventListener('focus', function () { document.body.classList.add('typing'); });
+$('#q').addEventListener('blur', function () { document.body.classList.remove('typing'); });
+$('#btn-scan-retry').addEventListener('click', startCamera);
+$('#q').addEventListener('input', renderResults);
+$('#btn-csv').addEventListener('click', downloadCsv);
+$('#btn-copy').addEventListener('click', copyCsv);
+$('#btn-diag').addEventListener('click', function () { alert(diagText()); });
+$('#btn-sync').addEventListener('click', function () { toast('Atualizando…', 1200); syncNow(); });
+$('#btn-conf-ok').addEventListener('click', function () { conflicts = []; saveAll(); renderConflicts(); });
+$('#btn-logout').addEventListener('click', function () {
+  var msg = 'Sair desta portaria neste aparelho? A senha será pedida de novo.' + (pending.length ? ' Há ' + pending.length + ' entrada(s) ainda não enviadas; elas continuam guardadas e serão enviadas quando esta portaria entrar de novo.' : '');
+  if (confirm(msg)) { try { localStorage.removeItem(KEY + '.pass'); } catch (e) {} location.reload(); }
+});
+$('#btn-clear').addEventListener('click', function () {
+  var n = Object.keys(checkins).length;
+  if (!n) return toast('Não há entradas neste aparelho.');
+  if (confirm('Apagar as ' + n + ' entradas deste aparelho? Baixe o CSV antes. Isso não pode ser desfeito.')) {
+    checkins = {}; saveAll(); renderAll(); toast('Entradas apagadas.');
+  }
+});
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') { if (!$('#scan').hidden) closeScan(); }     // câmera nunca fica ligada em segundo plano
+  else { if (!$('#app').hidden) requestWake(); if (API) syncNow(); }
+});
+window.addEventListener('online', function () { if (API) syncNow(); });
+window.addEventListener('resize', function () { if (!$('#scan').hidden) sizeFrame(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  if (!$('#sheet').hidden) closeSheet(); else if (!$('#scan').hidden) closeScan();
+});
+
+/* ganchos para testes automáticos */
+window.__checkin = {
+  handleCode: function (c) { handleCode(c); },
+  sync: function () { return syncNow(); },
+  state: function () { return {pending: pending.length, conflicts: conflicts.length, n: Object.keys(checkins).length, syncState: syncState, camera: !!stream, scanning: scanning}; }
+};
+
+/* app instalável: guarda a página para abrir sem internet */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+
+/* senha lembrada neste aparelho: abre direto */
+var saved = lsGet(KEY + '.pass');
+if (saved) unlock(saved, true, true);
+})();
+</script>
+</body>
+</html>
