@@ -1,5 +1,8 @@
 # Check-in de Eventos
 
+![Leitura do QR Code](tela-leitura.png)
+![Lista de convidados](tela-lista.png)
+
 App de celular para controlar a entrada em eventos. Na portaria, lê o QR Code do convite, mostra se ele é válido e registra a entrada. Eu fiz o app e a geração dos QR Codes para um evento particular.
 
 Esta é uma versão de demonstração, com nomes inventados.
